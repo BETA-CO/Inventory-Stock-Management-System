@@ -1,0 +1,4 @@
+*.exe
+*.o
+*logs.txt
+*src/.env
