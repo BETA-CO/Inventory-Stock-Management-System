@@ -1,0 +1,1 @@
+# Inventory & Stock Management System (C + DSA(Linked List, Merge Sort, Stack Using Linked List) + MySQL)
