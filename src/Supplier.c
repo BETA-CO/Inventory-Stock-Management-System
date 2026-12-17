@@ -20,7 +20,7 @@ struct Supplier
     struct Supplier *next;
 };
 
-static struct Supplier *findSupplierById(struct Supplier *head, int id)
+struct Supplier *findSupplierById(struct Supplier *head, int id)
 {
     struct Supplier *curr = head;
     while (curr != NULL)
@@ -32,7 +32,7 @@ static struct Supplier *findSupplierById(struct Supplier *head, int id)
     return NULL;
 }
 
-static void insertSupplierSorted(struct Supplier **head, struct Supplier *newNode)
+void insertSupplierSorted(struct Supplier **head, struct Supplier *newNode)
 {
     if (*head == NULL || newNode->Supplier_id < (*head)->Supplier_id)
     {
@@ -51,7 +51,7 @@ static void insertSupplierSorted(struct Supplier **head, struct Supplier *newNod
     curr->next = newNode;
 }
 
-static void freeSupplierList(struct Supplier **head)
+void freeSupplierList(struct Supplier **head)
 {
     struct Supplier *curr = *head;
     while (curr != NULL)
@@ -63,7 +63,7 @@ static void freeSupplierList(struct Supplier **head)
     *head = NULL;
 }
 
-static int loadSuppliersFromDB(struct Supplier **head)
+int loadSuppliersFromDB(struct Supplier **head)
 {
     MYSQL_RES *result;
     MYSQL_ROW row;
@@ -120,7 +120,7 @@ static int loadSuppliersFromDB(struct Supplier **head)
     return 1;
 }
 
-static int readSupplierInt(const char *prompt, int *value)
+int readSupplierInt(const char *prompt, int *value)
 {
     printf("%s", prompt);
     if (scanf("%d", value) != 1)
@@ -132,7 +132,7 @@ static int readSupplierInt(const char *prompt, int *value)
     return 1;
 }
 
-static int readSupplierField(const char *prompt, char *dest, size_t maxLen, int allowEmpty)
+int readSupplierField(const char *prompt, char *dest, size_t maxLen, int allowEmpty)
 {
     char buffer[300];
 
@@ -165,7 +165,7 @@ static int readSupplierField(const char *prompt, char *dest, size_t maxLen, int 
     }
 }
 
-static void printSupplierDetails(const struct Supplier *s)
+void printSupplierDetails(const struct Supplier *s)
 {
     printf("\n--------------------------------\n");
     printf("Supplier ID : %d\n", s->Supplier_id);
