@@ -29,16 +29,16 @@ int main()
             switch (choice)
             {
             case 1:
-                // ProductMenu();
+                ProductMenu(); 
                 break;
             case 2:
                 SupplierMenu();
                 break;
             case 3:
-                // StockMenu();
+                // StockMenu(); //Kimaya
                 break;
             case 4:
-                // Reports();
+                // Reports(); //Ishika and Apeksha
                 break;
             case 0:
                 mysql_close(conn);
