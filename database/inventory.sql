@@ -25,3 +25,14 @@ CREATE TABLE IF NOT EXISTS products (
     Supplier_id INT NOT NULL,
     FOREIGN KEY (Supplier_id) REFERENCES suppliers(Supplier_id)
 );
+CREATE TABLE IF NOT EXISTS stock_movements (
+    Movement_id INT AUTO_INCREMENT PRIMARY KEY,
+    Product_id INT NOT NULL,
+    Movement_type ENUM('IN', 'OUT', 'MOVE') NOT NULL DEFAULT 'IN',
+    Quantity INT NOT NULL CHECK (Quantity > 0),
+    From_loc VARCHAR(100) NOT NULL,
+    To_loc VARCHAR(100) NOT NULL,
+    Created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_stock_product
+        FOREIGN KEY (Product_id) REFERENCES products(Product_id)
+);
