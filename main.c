@@ -35,7 +35,7 @@ int main()
                 SupplierMenu();
                 break;
             case 3:
-                // StockMenu(); //Kimaya
+                StockMenu(); 
                 break;
             case 4:
                 // Reports(); //Ishika and Apeksha
