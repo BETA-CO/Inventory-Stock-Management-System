@@ -805,7 +805,7 @@ void ProductMenu()
         printf("3. Delete Product\n");
         printf("4. Search Product By ID\n");
         printf("5. Display All Products\n");
-        printf("0. Exit\n");
+        printf("0. Exit to Main Menu\n");
         printf("================================\n");
 
         if (!readProductInt("Enter Your Choice: ", &choice))
