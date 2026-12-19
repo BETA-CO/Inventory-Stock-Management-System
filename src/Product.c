@@ -40,7 +40,12 @@ struct ProductNode
    INPUT HELPERS
    ================================================================ */
 
-// Reads a whole number >= 0. Returns 1 if valid, 0 if not.
+/*
+ * readProductInt:
+ *   Displays prompt, reads a line, trims whitespace, and parses a base-10
+ *   whole number between 0 and 2000000000. Stores the result in *value.
+ *   Returns 1 if valid, 0 if empty, non-numeric, or out of range.
+ */
 int readProductInt(const char *prompt, int *value)
 {
     char buffer[50];
@@ -62,14 +67,22 @@ int readProductInt(const char *prompt, int *value)
     return 1;
 }
 
-// Keeps asking until the user enters a valid whole number >= 0
+/*
+ * askProductInt:
+ *   Repeatedly prompts the user via readProductInt until a valid whole
+ *   number >= 0 is entered, storing the result in *value.
+ */
 void askProductInt(const char *prompt, int *value)
 {
     while (!readProductInt(prompt, value))
         printf("Invalid input! Enter a whole number (0 or more).\n");
 }
 
-// Keeps asking until the user enters a valid price
+/*
+ * askProductPrice:
+ *   Repeatedly prompts the user until a valid floating-point price in the
+ *   range [0, 99999999.99] is entered, storing the result in *value.
+ */
 void askProductPrice(const char *prompt, double *value)
 {
     char buffer[50];
@@ -93,7 +106,11 @@ void askProductPrice(const char *prompt, double *value)
     }
 }
 
-// Keeps asking until the user enters a non-empty text that fits
+/*
+ * askProductText:
+ *   Repeatedly prompts the user until a non-empty trimmed string of at most
+ *   maxLen characters is entered, then copies it into dest.
+ */
 void askProductText(const char *prompt, char *dest, size_t maxLen)
 {
     char buffer[300];
@@ -125,7 +142,12 @@ void askProductText(const char *prompt, char *dest, size_t maxLen)
    BINARY SEARCH TREE (ordered by Product_id)
    ================================================================ */
 
-// Insert a tree node into the tree. Smaller IDs go left, bigger go right.
+/*
+ * bstInsert:
+ *   Recursively inserts an already-allocated node into the BST ordered by
+ *   Product_id (smaller IDs go left, larger or equal go right).
+ *   Returns the (possibly updated) root of the subtree.
+ */
 struct ProductNode *bstInsert(struct ProductNode *root, struct ProductNode *node)
 {
     if (root == NULL)
@@ -139,7 +161,11 @@ struct ProductNode *bstInsert(struct ProductNode *root, struct ProductNode *node
     return root;
 }
 
-// Find a product by ID. Returns NULL if not found.
+/*
+ * bstSearch:
+ *   Iteratively searches the BST for a product with the given id.
+ *   Returns a pointer to the matching struct Product, or NULL if not found.
+ */
 struct Product *bstSearch(struct ProductNode *root, int id)
 {
     while (root != NULL)
@@ -155,7 +181,11 @@ struct Product *bstSearch(struct ProductNode *root, int id)
     return NULL;
 }
 
-// Smallest node of a tree (keep going left)
+/*
+ * bstMin:
+ *   Walks left down the subtree to find and return the node with the
+ *   smallest Product_id. (Caller must ensure root is not NULL.)
+ */
 struct ProductNode *bstMin(struct ProductNode *root)
 {
     while (root->left != NULL)
@@ -163,7 +193,13 @@ struct ProductNode *bstMin(struct ProductNode *root)
     return root;
 }
 
-// Remove the tree node with this ID (the product itself is freed from the list)
+/*
+ * bstDelete:
+ *   Recursively removes and frees the BST node matching id (handling 0, 1,
+ *   or 2 children via the inorder successor). Only frees the tree node; the
+ *   underlying struct Product is freed separately from the linked list.
+ *   Returns the updated root of the subtree.
+ */
 struct ProductNode *bstDelete(struct ProductNode *root, int id)
 {
     if (root == NULL)
@@ -202,7 +238,12 @@ struct ProductNode *bstDelete(struct ProductNode *root, int id)
     return root;
 }
 
-// Inorder = left, node, right. This prints IDs in sorted order.
+/*
+ * bstInorderPrint:
+ *   Performs an inorder traversal (left, root, right) to print all products
+ *   as formatted table rows sorted by Product_id, incrementing *count for
+ *   each product printed.
+ */
 void bstInorderPrint(struct ProductNode *root, int *count)
 {
     if (root == NULL)
@@ -223,7 +264,11 @@ void bstInorderPrint(struct ProductNode *root, int *count)
     bstInorderPrint(root->right, count);
 }
 
-// Free every tree node (postorder: children first)
+/*
+ * freeProductBST:
+ *   Recursively frees every node in the BST using postorder traversal
+ *   (children before parent). Does not free the struct Product records.
+ */
 void freeProductBST(struct ProductNode *root)
 {
     if (root == NULL)
@@ -238,7 +283,11 @@ void freeProductBST(struct ProductNode *root)
    LINKED LIST
    ================================================================ */
 
-// Free every product in the list
+/*
+ * freeProductList:
+ *   Traverses the product linked list, frees every struct Product node,
+ *   and sets *head to NULL.
+ */
 void freeProductList(struct Product **head)
 {
     struct Product *curr = *head;
@@ -252,7 +301,12 @@ void freeProductList(struct Product **head)
     *head = NULL;
 }
 
-// Remove one product from the list and free it
+/*
+ * removeProductFromList:
+ *   Searches the linked list for the exact node pointer target, unlinks it
+ *   (updating *head if it is the first node), and frees its memory.
+ *   Does nothing if target is not found in the list.
+ */
 void removeProductFromList(struct Product **head, struct Product *target)
 {
     struct Product *curr = *head;
@@ -279,6 +333,12 @@ void removeProductFromList(struct Product **head, struct Product *target)
    LOAD FROM DATABASE (runs once, when the Product Menu opens)
    ================================================================ */
 
+/*
+ * loadProductsFromDB:
+ *   Queries all rows from the products MySQL table and populates both the
+ *   linked list (*head) and the BST (*root). On database or allocation
+ *   failure, frees any partial data and returns 0. Returns 1 on success.
+ */
 int loadProductsFromDB(struct Product **head, struct ProductNode **root)
 {
     MYSQL_RES *result;
@@ -346,7 +406,13 @@ int loadProductsFromDB(struct Product **head, struct ProductNode **root)
    MENU FUNCTIONS
    ================================================================ */
 
-// 1. Add a product (database first, then list + tree)
+/*
+ * AddProduct:
+ *   Prompts for a unique positive Product ID and product details, inserts
+ *   the product into the MySQL products table first (reporting FK error 1452
+ *   if Supplier_id does not exist), and on success adds it to the linked
+ *   list and BST and logs the action.
+ */
 void AddProduct(struct Product **head, struct ProductNode **root)
 {
     int id;
@@ -471,7 +537,12 @@ void AddProduct(struct Product **head, struct ProductNode **root)
     printf("\nProduct Added Successfully!\n");
 }
 
-// 2. Update the price of a product
+/*
+ * UpdateProductPrice:
+ *   Looks up a product by ID in the BST, prompts for a new valid price,
+ *   updates the MySQL products table, and on success updates the local
+ *   product's Price and logs the action.
+ */
 void UpdateProductPrice(struct ProductNode *root)
 {
     int id;
@@ -551,7 +622,12 @@ void UpdateProductPrice(struct ProductNode *root)
     printf("\nProduct Price Updated Successfully!\n");
 }
 
-// 3. Delete a product (database first, then tree + list)
+/*
+ * DeleteProduct:
+ *   Looks up a product by ID in the BST, deletes it from the MySQL products
+ *   table, logs the deletion, and then removes it from the BST before
+ *   unlinking and freeing the struct Product from the linked list.
+ */
 void DeleteProduct(struct Product **head, struct ProductNode **root)
 {
     int id;
@@ -622,7 +698,11 @@ void DeleteProduct(struct Product **head, struct ProductNode **root)
     printf("\nProduct Deleted Successfully!\n");
 }
 
-// 4. Search a product by ID (uses the tree, no database call)
+/*
+ * SearchProductById:
+ *   Prompts for a Product ID, searches the local BST (without querying the
+ *   database), and displays all details of the product if found.
+ */
 void SearchProductById(struct ProductNode *root)
 {
     int id;
@@ -661,7 +741,12 @@ void SearchProductById(struct ProductNode *root)
     printf("--------------------------------\n");
 }
 
-// 5. Display all products in sorted order (inorder traversal, no database call)
+/*
+ * DisplayAllProducts:
+ *   Displays all products in a formatted table sorted by ascending
+ *   Product_id using inorder traversal of the local BST (no database call),
+ *   followed by the total product count.
+ */
 void DisplayAllProducts(struct ProductNode *root)
 {
     printf("\n====================================================================================\n");
@@ -685,7 +770,13 @@ void DisplayAllProducts(struct ProductNode *root)
     printf("Total Products: %d\n", count);
 }
 
-// Product Menu: load once, work locally, free everything on exit
+/*
+ * ProductMenu:
+ *   Entry point for the Product Management module. Checks the database
+ *   connection, loads all products into the linked list and BST once, runs
+ *   the interactive menu loop, and frees both local structures on exit
+ *   without modifying the database.
+ */
 void ProductMenu()
 {
     int choice = -1;

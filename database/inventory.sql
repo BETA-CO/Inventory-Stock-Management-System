@@ -16,12 +16,12 @@ CREATE TABLE IF NOT EXISTS suppliers (
 );
 
 CREATE TABLE IF NOT EXISTS products (
-    Product_id    INT PRIMARY KEY,
-    Name          VARCHAR(50) NOT NULL,
-    Category      VARCHAR(50) NOT NULL,
-    Price         DECIMAL(10,2) NOT NULL CHECK (Price >= 0),
-    Quantity      INT NOT NULL DEFAULT 0 CHECK (Quantity >= 0),
+    Product_id INT PRIMARY KEY,
+    Name VARCHAR(50) NOT NULL,
+    Category VARCHAR(50) NOT NULL,
+    Price DECIMAL(10,2) NOT NULL CHECK (Price >= 0),
+    Quantity INT NOT NULL DEFAULT 0 CHECK (Quantity >= 0),
     Reorder_level INT NOT NULL DEFAULT 0 CHECK (Reorder_level >= 0),
-    Supplier_id   INT NOT NULL,
+    Supplier_id INT NOT NULL,
     FOREIGN KEY (Supplier_id) REFERENCES suppliers(Supplier_id)
 );

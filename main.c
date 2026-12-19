@@ -29,7 +29,7 @@ int main()
             switch (choice)
             {
             case 1:
-                // ProductMenu(); //Dev Uncomment for testing
+                ProductMenu(); 
                 break;
             case 2:
                 SupplierMenu();
