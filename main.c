@@ -38,7 +38,7 @@ int main()
                 StockMenu(); 
                 break;
             case 4:
-                // Reports(); //Ishika and Apeksha
+                ReportMenu();
                 break;
             case 0:
                 mysql_close(conn);
