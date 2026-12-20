@@ -18,7 +18,7 @@ int main()
     {
         do
         {
-            printf("1. Product Menu\n2. Supplier Menu\n3. Stock Menu\n4. Reports\n0. Exit\n");
+            printf("1. Product Menu\n2. Supplier Menu\n3. Stock Menu\n4. View Reports\n0. Exit\n");
             printf("Enter your choice: ");
             scanf("%d", &choice);
 
@@ -38,7 +38,7 @@ int main()
                 StockMenu(); 
                 break;
             case 4:
-                // Reports(); //Ishika and Apeksha
+                ReportMenu();
                 break;
             case 0:
                 mysql_close(conn);
